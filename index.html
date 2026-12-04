@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amigo Secreto da Família</title>
+<style>
+  :root { --red:#b3202a; --green:#1f6f4a; --bg:#fbf6ee; --card:#fff; --ink:#2a2a2a; --muted:#6b6b6b; --line:#e6dccb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--red); color:#fff; padding:20px 16px; text-align:center; position:relative; }
+  header h1 { margin:0; font-size:1.5rem; }
+  header p { margin:6px 0 0; opacity:.9; font-size:.95rem; }
+  #btnSair { position:absolute; right:12px; top:12px; background:rgba(255,255,255,.2); color:#fff; }
+  main { max-width:760px; margin:0 auto; padding:16px; display:grid; gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h2 { margin:0 0 12px; font-size:1.1rem; color:var(--green); }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:1rem; background:#fff; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .row { display:flex; gap:8px; align-items:end; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:140px; }
+  button { cursor:pointer; border:0; border-radius:8px; padding:10px 14px; font-size:.95rem; font-weight:600; background:var(--green); color:#fff; }
+  button.red { background:var(--red); }
+  button.ghost { background:#efe7d8; color:var(--ink); }
+  button.small { padding:6px 10px; font-size:.85rem; }
+  ul { list-style:none; margin:12px 0 0; padding:0; }
+  li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
+  li:first-child { border-top:0; }
+  li .info { flex:1; min-width:180px; }
+  li select { width:auto; max-width:100%; padding:6px; font-size:.85rem; margin-top:4px; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+  .msg { padding:10px 12px; border-radius:8px; margin-top:10px; font-size:.9rem; }
+  .msg.err { background:#fde8e8; color:#8a1c1c; }
+  .msg.ok { background:#e4f4ea; color:#1b5a3a; }
+  #login { max-width:360px; margin:40px auto; }
+  #aviso { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:10; max-width:90%; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  @media (max-width:520px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎅 Amigo Secreto da Família</h1>
+  <p id="subtitulo">Painel do organizador</p>
+  <button id="btnSair" class="small hidden">Sair</button>
+</header>
+
+<main>
+  <section id="login" class="hidden">
+    <h2>Entrar</h2>
+    <form id="loginForm">
+      <p><label for="usuario">Usuário</label><input id="usuario" type="text" autocomplete="username" autocapitalize="none" required></p>
+      <p><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></p>
+      <div id="loginErr" class="msg err hidden"></div>
+      <p><button type="submit">Entrar</button></p>
+    </form>
+  </section>
+
+  <div id="app" class="hidden" style="gap:16px">
+    <section>
+      <h2>1. Dados da confraternização</h2>
+      <form id="eventForm">
+        <div class="grid">
+          <div><label>Nome do evento</label><input id="evName" maxlength="120"></div>
+          <div><label>Valor máximo do presente (R$)</label><input id="evMax" type="number" min="0" step="0.01"></div>
+          <div><label>Data</label><input id="evDate" type="date"></div>
+          <div><label>Horário</label><input id="evTime" type="time"></div>
+        </div>
+        <p><label>Local</label><input id="evLocal" maxlength="200" placeholder="Ex.: Casa da vovó, Rua das Flores, 123"></p>
+        <button type="submit">Salvar dados</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>2. Participantes (<span id="qtd">0</span>)</h2>
+      <form id="partForm" class="row">
+        <div><label>Nome</label><input id="pNome" maxlength="80" required></div>
+        <div><label>WhatsApp com DDD (opcional)</label><input id="pFone" inputmode="tel" placeholder="79999999999"></div>
+        <div><label>Sem telefone? Enviar para</label><select id="pVia"></select></div>
+        <button type="submit">Adicionar</button>
+      </form>
+      <p class="muted">Para crianças: deixe o WhatsApp em branco e escolha a mãe em "Enviar para". Cadastre a mãe primeiro, ou ajuste depois na lista.</p>
+      <ul id="listaPart"></ul>
+    </section>
+
+    <section>
+      <h2>3. Quem não pode se tirar</h2>
+      <p class="muted" style="margin-top:0">Útil para casais e para mães e filhos. Vale nos dois sentidos.</p>
+      <form id="restForm" class="row">
+        <div><label>Pessoa A</label><select id="rA"></select></div>
+        <div><label>Pessoa B</label><select id="rB"></select></div>
+        <button type="submit">Adicionar restrição</button>
+      </form>
+      <ul id="listaRest"></ul>
+    </section>
+
+    <section>
+      <h2>4. Sorteio</h2>
+      <div class="actions">
+        <button id="btnSortear" class="red">🎲 Realizar sorteio</button>
+        <button id="btnLimpar" class="ghost hidden">Refazer (apagar sorteio)</button>
+      </div>
+      <div id="resultado" class="hidden">
+        <p class="muted">Sorteio pronto. Envie a cada pessoa o resultado dela pelo botão de WhatsApp (ou copie a mensagem). Os nomes sorteados ficam ocultos para você não ver sem querer.</p>
+        <ul id="listaRes"></ul>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="aviso" class="msg hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ====== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase ======
+// Supabase > Project Settings > API: "Project URL" e a chave "anon public".
+// A chave anon é pública por natureza; a proteção vem do RLS (veja supabase.sql).
+const SUPABASE_URL = 'https://rzgdmjgolhlfgilsgsfb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_1RvpyBVWwy1bMF2YA8PPhg_WqsCypDQ';
+// =======================================================================
+
+const $ = (id) => document.getElementById(id);
+let sb = null;
+let state = null;
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids) el.append(kid);
+  return el;
+}
+
+let avisoTimer;
+function aviso(text, ok) {
+  const el = $('aviso');
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => el.classList.add('hidden'), 5000);
+}
+
+// Sessão do organizador: o token vem da função admin_login (veja supabase.sql)
+let token = null;
+try { token = localStorage.getItem('amigo_token'); } catch (_) {}
+function saveToken(t) {
+  token = t;
+  try { t ? localStorage.setItem('amigo_token', t) : localStorage.removeItem('amigo_token'); } catch (_) {}
+}
+
+// Chama uma função do banco, sempre enviando o token da sessão
+async function rpc(name, args) {
+  const { data, error } = await sb.rpc(name, { p_token: token, ...(args || {}) });
+  if (error) {
+    if (error.code === '28000') { saveToken(null); state = null; showLogin('Sessão expirada. Entre novamente.'); throw new Error('Sessão expirada'); }
+    throw new Error(error.message);
+  }
+  return data;
+}
+
+async function load() { state = await rpc('admin_state'); }
+
+async function run(fn, okMsg) {
+  try {
+    await fn();
+    await load();
+    render();
+    if (okMsg) aviso(okMsg, true);
+  } catch (e) {
+    if (token) aviso(e.message || 'Erro inesperado', false);
+  }
+}
+
+// ---------- Login ----------
+function showLogin(err) {
+  $('app').classList.add('hidden');
+  $('btnSair').classList.add('hidden');
+  $('login').classList.remove('hidden');
+  $('loginErr').classList.toggle('hidden', !err);
+  $('loginErr').textContent = err || '';
+}
+
+async function enterApp() {
+  await load();
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('app').style.display = 'grid';
+  $('btnSair').classList.remove('hidden');
+  render(true);
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { data, error } = await sb.rpc('admin_login', { p_user: $('usuario').value, p_pass: $('senha').value });
+  if (error) return showLogin('Erro ao entrar: ' + error.message);
+  if (!data.ok) return showLogin(data.error);
+  saveToken(data.token);
+  $('senha').value = '';
+  try { await enterApp(); } catch (err) { showLogin('Não foi possível carregar os dados: ' + err.message); }
+});
+
+$('btnSair').addEventListener('click', async () => {
+  try { await rpc('admin_logout'); } catch (_) {}
+  saveToken(null); state = null; showLogin('');
+});
+
+// ---------- Helpers ----------
+const byId = (id) => state.participants.find((p) => p.id === id);
+
+function fmtData(d) {
+  if (!d) return '';
+  const [y, m, dd] = d.split('-');
+  return `${dd}/${m}/${y}`;
+}
+
+function bloco(ev) {
+  let t = '';
+  if (ev.max_value != null) t += `\n💰 Valor máximo: R$ ${Number(ev.max_value).toFixed(2).replace('.', ',')}`;
+  if (ev.event_date) t += `\n📅 Data: ${fmtData(ev.event_date)}${ev.event_time ? ' às ' + ev.event_time : ''}`;
+  if (ev.location) t += `\n📍 Local: ${ev.location}`;
+  return t;
+}
+
+// Mensagem para quem tem telefone próprio, ou para o responsável (via) quando for uma criança
+function mensagem(giver, receiver, via) {
+  const ev = state.event;
+  let t;
+  if (via) {
+    t = `🎅 Olá, ${via.name}! Esta é a mensagem do amigo secreto de *${giver.name}* no(a) "${ev.name}".\n\n` +
+        `${giver.name} tirou: *${receiver.name}* 🎁\n`;
+  } else {
+    t = `🎅 Olá, ${giver.name}! Seu amigo secreto no(a) "${ev.name}" é: *${receiver.name}* 🎁\n`;
+  }
+  t += bloco(ev);
+  t += via ? '\n\nAjude ' + giver.name + ' a guardar o segredo! 🤫' : '\n\nShhh, é segredo! 🤫';
+  return t;
+}
+
+function foneWa(phone) {
+  const d = String(phone || '').replace(/\D/g, '');
+  if (!d) return '';
+  return d.length <= 11 ? '55' + d : d;
+}
+
+// ---------- Render ----------
+function viaOptions(sel, current, excludeId) {
+  sel.replaceChildren(h('option', { value: '' }, '— usa o próprio telefone —'));
+  state.participants
+    .filter((p) => p.id !== excludeId && p.phone)
+    .forEach((p) => {
+      const o = h('option', { value: p.id }, 'Telefone de ' + p.name);
+      if (p.id === current) o.selected = true;
+      sel.append(o);
+    });
+}
+
+function render(fillForm) {
+  const { event, participants, restrictions, draws } = state;
+
+  if (fillForm) {
+    $('evName').value = event.name || '';
+    $('evMax').value = event.max_value ?? '';
+    $('evDate').value = event.event_date || '';
+    $('evTime').value = event.event_time || '';
+    $('evLocal').value = event.location || '';
+  }
+  $('subtitulo').textContent = event.name;
+  $('qtd').textContent = participants.length;
+
+  viaOptions($('pVia'), null, null);
+
+  const lp = $('listaPart'); lp.replaceChildren();
+  participants.forEach((p) => {
+    const info = h('div', { class: 'info' }, h('strong', {}, p.name));
+    if (p.phone) {
+      info.append(h('span', { class: 'muted' }, '  ·  ' + p.phone));
+    } else {
+      const sel = h('select', {});
+      viaOptions(sel, p.send_to_id, p.id);
+      sel.addEventListener('change', () =>
+        run(() => rpc('admin_set_send_to', { p_id: p.id, p_send_to: sel.value ? Number(sel.value) : null }),
+            'Telefone de envio atualizado'));
+      info.append(h('br'), h('span', { class: 'muted' }, 'Sem telefone próprio. '), sel);
+    }
+    lp.append(h('li', {}, info,
+      h('button', { class: 'ghost small', onclick: () => {
+        if (confirm(`Remover ${p.name}? O sorteio atual será apagado.`))
+          run(() => rpc('admin_remove_participant', { p_id: p.id }));
+      } }, 'Remover')));
+  });
+
+  for (const sel of [$('rA'), $('rB')]) {
+    sel.replaceChildren(...participants.map((p) => h('option', { value: p.id }, p.name)));
+  }
+  if (participants.length > 1) $('rB').selectedIndex = 1;
+
+  const lr = $('listaRest'); lr.replaceChildren();
+  restrictions.forEach((r) => {
+    lr.append(h('li', {},
+      h('span', {}, `${(byId(r.a_id) || {}).name} ↔ ${(byId(r.b_id) || {}).name}`),
+      h('button', { class: 'ghost small', onclick: () =>
+        run(() => rpc('admin_remove_restriction', { p_id: r.id })) }, 'Remover')));
+  });
+
+  const feito = draws.length > 0;
+  $('btnSortear').classList.toggle('hidden', feito);
+  $('btnLimpar').classList.toggle('hidden', !feito);
+  $('resultado').classList.toggle('hidden', !feito);
+
+  const lres = $('listaRes'); lres.replaceChildren();
+  if (feito) {
+    participants.forEach((giver) => {
+      const d = draws.find((x) => x.giver_id === giver.id);
+      if (!d) return;
+      const receiver = byId(d.receiver_id);
+      const via = !giver.phone && giver.send_to_id ? byId(giver.send_to_id) : null;
+      const msg = mensagem(giver, receiver, via);
+      const fone = foneWa(via ? via.phone : giver.phone);
+
+      const acts = h('div', { class: 'actions' });
+      if (fone) {
+        acts.append(h('button', { class: 'small', onclick: () =>
+          window.open(`https://wa.me/${fone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener') }, 'WhatsApp'));
+      }
+      acts.append(h('button', { class: 'ghost small', onclick: async () => {
+        try { await navigator.clipboard.writeText(msg); aviso(`Mensagem de ${giver.name} copiada`, true); }
+        catch (_) { prompt('Copie a mensagem:', msg); }
+      } }, 'Copiar mensagem'));
+
+      const label = h('div', { class: 'info' }, h('strong', {}, giver.name));
+      if (via) label.append(h('br'), h('span', { class: 'muted' }, `vai pelo telefone de ${via.name}`));
+      else if (!fone) label.append(h('br'), h('span', { class: 'muted' }, 'sem telefone: use "Copiar mensagem"'));
+      lres.append(h('li', {}, label, acts));
+    });
+  }
+}
+
+// ---------- Sorteio ----------
+function rnd(n) { return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function sortear(ids, forbidden) {
+  const givers = shuffle(ids);
+  const used = new Set();
+  const result = new Map();
+  function bt(i) {
+    if (i === givers.length) return true;
+    const g = givers[i];
+    for (const r of shuffle(ids)) {
+      if (r === g || used.has(r) || forbidden.has(`${g}-${r}`)) continue;
+      used.add(r); result.set(g, r);
+      if (bt(i + 1)) return true;
+      used.delete(r); result.delete(g);
+    }
+    return false;
+  }
+  return bt(0) ? result : null;
+}
+
+$('btnSortear').addEventListener('click', () => run(async () => {
+  const ids = state.participants.map((p) => p.id);
+  if (ids.length < 3) throw new Error('Cadastre pelo menos 3 participantes');
+  const forbidden = new Set();
+  state.restrictions.forEach((r) => { forbidden.add(`${r.a_id}-${r.b_id}`); forbidden.add(`${r.b_id}-${r.a_id}`); });
+  const result = sortear(ids, forbidden);
+  if (!result) throw new Error('Não existe sorteio possível com essas restrições. Remova alguma e tente de novo.');
+  await rpc('admin_save_draw', { p_pairs: [...result].map(([giver_id, receiver_id]) => ({ giver_id, receiver_id })) });
+}, 'Sorteio realizado!'));
+
+$('btnLimpar').addEventListener('click', () => {
+  if (confirm('Apagar o sorteio atual? Será preciso sortear de novo.')) run(() => rpc('admin_clear_draw'));
+});
+
+// ---------- Formulários ----------
+$('eventForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  run(() => rpc('admin_save_event', {
+    p_name: $('evName').value.trim(),
+    p_max: $('evMax').value === '' ? null : Number($('evMax').value),
+    p_date: $('evDate').value || null,
+    p_time: $('evTime').value || null,
+    p_location: $('evLocal').value.trim(),
+  }), 'Dados salvos');
+});
+
+$('partForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('pNome').value.trim();
+  const phone = $('pFone').value.replace(/\D/g, '');
+  const via = phone ? null : ($('pVia').value ? Number($('pVia').value) : null);
+  if (!name) return;
+  run(async () => {
+    await rpc('admin_add_participant', { p_name: name, p_phone: phone, p_send_to: via });
+    $('pNome').value = ''; $('pFone').value = ''; $('pNome').focus();
+  });
+});
+
+$('restForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const a = Number($('rA').value), b = Number($('rB').value);
+  if (!a || !b || a === b) return aviso('Escolha duas pessoas diferentes', false);
+  if (state.restrictions.some((r) => (r.a_id === a && r.b_id === b) || (r.a_id === b && r.b_id === a))) return;
+  run(() => rpc('admin_add_restriction', { p_a: a, p_b: b }));
+});
+
+// ---------- Início ----------
+(async () => {
+  if (SUPABASE_URL.startsWith('COLE_AQUI')) {
+    showLogin('Configure SUPABASE_URL e SUPABASE_ANON_KEY no começo do arquivo index.html.');
+    return;
+  }
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (!token) return showLogin('');
+  try { await enterApp(); } catch (err) { if (token) showLogin('Não foi possível carregar os dados: ' + err.message); }
+})();
+</script>
+</body>
+</html>
