@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex">
 <title>Amigo Secreto da Família</title>
 <style>
-  :root { --red:#b3202a; --green:#1f6f4a; --bg:#fbf6ee; --card:#fff; --ink:#2a2a2a; --muted:#6b6b6b; --line:#e6dccb; }
+  :root { --red:#c8202b; --green:#14633f; --yellow:#ffc619; --bg:#14633f; --card:#fff; --ink:#2a2a2a; --muted:#6b6b6b; --line:#e6dccb; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--red); color:#fff; padding:20px 16px; text-align:center; position:relative; }
-  header h1 { margin:0; font-size:1.5rem; }
+  header { background:#0f5233; color:#fff; padding:16px; text-align:center; position:relative; }
+  header h1 { margin:0; font-size:1.25rem; }
   header p { margin:6px 0 0; opacity:.9; font-size:.95rem; }
   #btnSair { position:absolute; right:12px; top:12px; background:rgba(255,255,255,.2); color:#fff; }
   main { max-width:760px; margin:0 auto; padding:16px; display:grid; gap:16px; }
@@ -25,6 +25,7 @@
   button.red { background:var(--red); }
   button.ghost { background:#efe7d8; color:var(--ink); }
   button.small { padding:6px 10px; font-size:.85rem; }
+  button.link { background:none; color:var(--muted); text-decoration:underline; font-weight:400; }
   ul { list-style:none; margin:12px 0 0; padding:0; }
   li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
   li:first-child { border-top:0; }
@@ -36,29 +37,72 @@
   .msg { padding:10px 12px; border-radius:8px; margin-top:10px; font-size:.9rem; }
   .msg.err { background:#fde8e8; color:#8a1c1c; }
   .msg.ok { background:#e4f4ea; color:#1b5a3a; }
-  #login { max-width:360px; margin:40px auto; }
+  #login, #publico { max-width:420px; margin:24px auto; width:100%; }
   #aviso { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:10; max-width:90%; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .premio { background:#e4f4ea; border-radius:10px; padding:14px; margin-top:12px; font-size:1.1rem; text-align:center; }
+  .premio b { font-size:1.4rem; color:var(--red); display:block; margin-top:4px; }
+  .barra { height:12px; background:#efe7d8; border-radius:99px; overflow:hidden; margin:8px 0; }
+  .barra > div { height:100%; background:var(--green); width:0; transition:width .4s; }
+  .placar { font-size:1.2rem; font-weight:700; color:var(--green); }
+
+  /* ===== Visual natalino da tela inicial ===== */
+  #publico { max-width:640px; background:none; border:0; padding:8px 4px; color:#fff; text-align:left; margin:16px auto 24px; }
+  #publico .pill { display:inline-block; background:#0f5233; color:#fff; font-size:.75rem; font-weight:700; letter-spacing:.04em; padding:8px 14px; border-radius:999px; }
+  #publico h2.hero { font-size:clamp(2.2rem,9vw,3.8rem); line-height:1.05; color:#fff; margin:18px 0 12px; font-weight:800; }
+  #publico .sub { font-size:1.1rem; line-height:1.5; margin:0 0 20px; color:#e8f5ee; }
+  #publico form { display:flex; gap:10px; flex-wrap:wrap; }
+  #publico form input { flex:1; min-width:200px; border-radius:999px; padding:14px 20px; font-size:1.05rem; border:0; }
+  button.yellow { background:var(--yellow); color:#2a2a2a; border-radius:999px; padding:14px 26px; font-size:1.05rem; font-weight:800; }
+  #publico .premio { background:#fff; color:#2a2a2a; border-radius:16px; padding:20px; font-size:1.2rem; line-height:1.5; margin-top:18px; }
+  #publico .premio b { color:var(--red); font-size:1.5rem; }
+  #publico .muted { color:#d7efe2; }
+  #publico button.link { color:#cfe9da; }
+  .polas { display:flex; gap:14px; justify-content:center; margin:34px 0 10px; }
+  .pola { background:#fbf6ee; color:#2a2a2a; border-radius:10px; padding:14px 10px 10px; width:100px; text-align:center; font-weight:700; transform:rotate(-5deg); box-shadow:0 6px 14px rgba(0,0,0,.25); }
+  .pola span { display:block; font-size:2.3rem; margin-bottom:4px; }
+  .pola:nth-child(2) { background:var(--yellow); transform:rotate(3deg) translateY(-6px); }
+  .pola:nth-child(3) { transform:rotate(-2deg); }
   @media (max-width:520px) { .grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <header>
   <h1>🎅 Amigo Secreto da Família</h1>
-  <p id="subtitulo">Painel do organizador</p>
+  <p id="subtitulo">Descubra quem você tirou</p>
   <button id="btnSair" class="small hidden">Sair</button>
 </header>
 
 <main>
+  <!-- TELA DOS PARTICIPANTES -->
+  <section id="publico">
+    <span class="pill">🎄 SORTEIO DE AMIGO SECRETO DE NATAL</span>
+    <h2 class="hero">Quem você vai tirar neste Natal?</h2>
+    <p class="sub">A surpresa começa agora. Digite seu nome e descubra quem é o seu amigo secreto. Ho ho ho! 🎅🎁</p>
+    <form id="nomeForm">
+      <input id="nomeBusca" type="text" autocomplete="off" placeholder="Digite seu nome" aria-label="Digite seu nome" required>
+      <button type="submit" class="yellow">Descobrir →</button>
+    </form>
+    <div id="meuResultado"></div>
+    <div class="polas">
+      <div class="pola"><span>🎅</span>Você</div>
+      <div class="pola"><span>🎁</span>Surpresa</div>
+      <div class="pola"><span>🤫</span>Segredo</div>
+    </div>
+    <p style="text-align:center;margin:16px 0 0"><button id="btnOrg" type="button" class="link small">Sou o organizador</button></p>
+  </section>
+
+  <!-- LOGIN DO ORGANIZADOR -->
   <section id="login" class="hidden">
-    <h2>Entrar</h2>
+    <h2>Entrar (organizador)</h2>
     <form id="loginForm">
       <p><label for="usuario">Usuário</label><input id="usuario" type="text" autocomplete="username" autocapitalize="none" required></p>
       <p><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></p>
       <div id="loginErr" class="msg err hidden"></div>
-      <p><button type="submit">Entrar</button></p>
+      <p class="actions"><button type="submit">Entrar</button><button type="button" id="btnVoltar" class="ghost">Voltar</button></p>
     </form>
   </section>
 
+  <!-- PAINEL DO ORGANIZADOR -->
   <div id="app" class="hidden" style="gap:16px">
     <section>
       <h2>1. Dados da confraternização</h2>
@@ -72,17 +116,23 @@
         <p><label>Local</label><input id="evLocal" maxlength="200" placeholder="Ex.: Casa da vovó, Rua das Flores, 123"></p>
         <button type="submit">Salvar dados</button>
       </form>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <form id="msgForm">
+        <label for="evMsg">Mensagem que cada participante vai ver</label>
+        <textarea id="evMsg" rows="4" maxlength="500" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;font-family:inherit"></textarea>
+        <p class="muted" style="margin:6px 0 10px">Use <b>{nome}</b> para o nome de quem está vendo e <b>{tirou}</b> para o amigo secreto sorteado. A data, o local e o valor aparecem abaixo automaticamente.</p>
+        <button type="submit">Salvar mensagem</button>
+      </form>
     </section>
 
     <section>
       <h2>2. Participantes (<span id="qtd">0</span>)</h2>
       <form id="partForm" class="row">
-        <div><label>Nome</label><input id="pNome" maxlength="80" required></div>
-        <div><label>WhatsApp com DDD (opcional)</label><input id="pFone" inputmode="tel" placeholder="79999999999"></div>
-        <div><label>Sem telefone? Enviar para</label><select id="pVia"></select></div>
+        <div><label>Nome (único, é com ele que a pessoa entra)</label><input id="pNome" maxlength="80" required></div>
+        <div><label>Criança? Resultado também aparece para</label><select id="pVia"></select></div>
         <button type="submit">Adicionar</button>
       </form>
-      <p class="muted">Para crianças: deixe o WhatsApp em branco e escolha a mãe em "Enviar para". Cadastre a mãe primeiro, ou ajuste depois na lista.</p>
+      <p class="muted">Para crianças: escolha a mãe/pai em "também aparece para". Cadastre a mãe primeiro, ou ajuste depois na lista. Quando a mãe digitar o nome dela, vê o resultado dela e o da criança.</p>
       <ul id="listaPart"></ul>
     </section>
 
@@ -104,8 +154,10 @@
         <button id="btnLimpar" class="ghost hidden">Refazer (apagar sorteio)</button>
       </div>
       <div id="resultado" class="hidden">
-        <p class="muted">Sorteio pronto. Envie a cada pessoa o resultado dela pelo botão de WhatsApp (ou copie a mensagem). Os nomes sorteados ficam ocultos para você não ver sem querer.</p>
-        <ul id="listaRes"></ul>
+        <p class="muted">Sorteio pronto. Cada pessoa entra no site, digita o nome e descobre. Você vê só quem já descobriu, nunca quem tirou quem.</p>
+        <div class="placar" id="placar"></div>
+        <div class="barra"><div id="barraFill"></div></div>
+        <ul id="listaStatus"></ul>
       </div>
     </section>
   </div>
@@ -114,12 +166,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ====== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase ======
-// Supabase > Project Settings > API: "Project URL" e a chave "anon public".
-// A chave anon é pública por natureza; a proteção vem do RLS (veja supabase.sql).
+// ====== CONFIGURAÇÃO ======
 const SUPABASE_URL = 'https://rzgdmjgolhlfgilsgsfb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_1RvpyBVWwy1bMF2YA8PPhg_WqsCypDQ';
-// =======================================================================
+// ==========================
 
 const $ = (id) => document.getElementById(id);
 let sb = null;
@@ -145,7 +195,7 @@ function aviso(text, ok) {
   avisoTimer = setTimeout(() => el.classList.add('hidden'), 5000);
 }
 
-// Sessão do organizador: o token vem da função admin_login (veja supabase.sql)
+// Sessão do organizador
 let token = null;
 try { token = localStorage.getItem('amigo_token'); } catch (_) {}
 function saveToken(t) {
@@ -153,7 +203,6 @@ function saveToken(t) {
   try { t ? localStorage.setItem('amigo_token', t) : localStorage.removeItem('amigo_token'); } catch (_) {}
 }
 
-// Chama uma função do banco, sempre enviando o token da sessão
 async function rpc(name, args) {
   const { data, error } = await sb.rpc(name, { p_token: token, ...(args || {}) });
   if (error) {
@@ -163,7 +212,10 @@ async function rpc(name, args) {
   return data;
 }
 
-async function load() { state = await rpc('admin_state'); }
+async function load() {
+  state = await rpc('admin_state');
+  state.status = await rpc('admin_status');
+}
 
 async function run(fn, okMsg) {
   try {
@@ -176,8 +228,17 @@ async function run(fn, okMsg) {
   }
 }
 
-// ---------- Login ----------
+// ---------- Telas ----------
+function showPublic() {
+  $('login').classList.add('hidden');
+  $('app').classList.add('hidden');
+  $('btnSair').classList.add('hidden');
+  $('publico').classList.remove('hidden');
+  $('subtitulo').textContent = 'Descubra quem você tirou';
+}
+
 function showLogin(err) {
+  $('publico').classList.add('hidden');
   $('app').classList.add('hidden');
   $('btnSair').classList.add('hidden');
   $('login').classList.remove('hidden');
@@ -187,6 +248,7 @@ function showLogin(err) {
 
 async function enterApp() {
   await load();
+  $('publico').classList.add('hidden');
   $('login').classList.add('hidden');
   $('app').classList.remove('hidden');
   $('app').style.display = 'grid';
@@ -194,6 +256,47 @@ async function enterApp() {
   render(true);
 }
 
+// ---------- Participante: ver o resultado ----------
+function fmtData(d) { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${dd}/${m}/${y}`; }
+
+$('nomeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const box = $('meuResultado');
+  box.replaceChildren();
+  const { data, error } = await sb.rpc('my_draw', { p_name: $('nomeBusca').value });
+  if (error || !data || !data.items) return;   // nome não existe ou sem sorteio: nada acontece
+
+  const ev = data.event || {};
+  const modelo = ev.message || '🎉 Parabéns, {nome}! Você tirou: {tirou}';
+
+  data.items.forEach((r) => {
+    const card = h('div', { class: 'premio' });
+    // troca {nome} pelo nome e destaca o {tirou} em vermelho
+    const partes = (r.msg || modelo).replaceAll('{nome}', r.quem).split('{tirou}');
+    partes.forEach((txt, i) => {
+      if (i > 0) card.append(h('b', { style: 'display:inline;font-size:inherit' }, r.tirou));
+      txt.split('\n').forEach((linha, j) => { if (j) card.append(h('br')); card.append(linha); });
+    });
+    box.append(card);
+  });
+
+  const linhas = [];
+  if (ev.event_date) linhas.push(`📅 ${fmtData(ev.event_date)}${ev.event_time ? ' às ' + ev.event_time : ''}`);
+  if (ev.location) linhas.push(`📍 ${ev.location}`);
+  if (ev.max_value != null) linhas.push(`💰 Valor máximo: R$ ${Number(ev.max_value).toFixed(2).replace('.', ',')}`);
+  if (linhas.length) {
+    const info = h('p', { class: 'muted', style: 'text-align:center;line-height:1.7' });
+    linhas.forEach((l, i) => { if (i) info.append(h('br')); info.append(l); });
+    box.append(info);
+  }
+  box.append(h('p', { class: 'muted', style: 'text-align:center' }, 'Shhh, é segredo! 🤫'));
+});
+
+// Botões que abrem e fecham a tela do organizador
+$('btnOrg').addEventListener('click', () => showLogin(''));
+$('btnVoltar').addEventListener('click', showPublic);
+
+// ---------- Login do organizador ----------
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const { data, error } = await sb.rpc('admin_login', { p_user: $('usuario').value, p_pass: $('senha').value });
@@ -206,61 +309,46 @@ $('loginForm').addEventListener('submit', async (e) => {
 
 $('btnSair').addEventListener('click', async () => {
   try { await rpc('admin_logout'); } catch (_) {}
-  saveToken(null); state = null; showLogin('');
+  saveToken(null); state = null; showPublic();
 });
 
 // ---------- Helpers ----------
 const byId = (id) => state.participants.find((p) => p.id === id);
 
-function fmtData(d) {
-  if (!d) return '';
-  const [y, m, dd] = d.split('-');
-  return `${dd}/${m}/${y}`;
-}
-
-function bloco(ev) {
-  let t = '';
-  if (ev.max_value != null) t += `\n💰 Valor máximo: R$ ${Number(ev.max_value).toFixed(2).replace('.', ',')}`;
-  if (ev.event_date) t += `\n📅 Data: ${fmtData(ev.event_date)}${ev.event_time ? ' às ' + ev.event_time : ''}`;
-  if (ev.location) t += `\n📍 Local: ${ev.location}`;
-  return t;
-}
-
-// Mensagem para quem tem telefone próprio, ou para o responsável (via) quando for uma criança
-function mensagem(giver, receiver, via) {
-  const ev = state.event;
-  let t;
-  if (via) {
-    t = `🎅 Olá, ${via.name}! Esta é a mensagem do amigo secreto de *${giver.name}* no(a) "${ev.name}".\n\n` +
-        `${giver.name} tirou: *${receiver.name}* 🎁\n`;
-  } else {
-    t = `🎅 Olá, ${giver.name}! Seu amigo secreto no(a) "${ev.name}" é: *${receiver.name}* 🎁\n`;
-  }
-  t += bloco(ev);
-  t += via ? '\n\nAjude ' + giver.name + ' a guardar o segredo! 🤫' : '\n\nShhh, é segredo! 🤫';
-  return t;
-}
-
-function foneWa(phone) {
-  const d = String(phone || '').replace(/\D/g, '');
-  if (!d) return '';
-  return d.length <= 11 ? '55' + d : d;
-}
-
-// ---------- Render ----------
 function viaOptions(sel, current, excludeId) {
-  sel.replaceChildren(h('option', { value: '' }, '— usa o próprio telefone —'));
+  sel.replaceChildren(h('option', { value: '' }, '— ninguém —'));
   state.participants
-    .filter((p) => p.id !== excludeId && p.phone)
+    .filter((p) => p.id !== excludeId)
     .forEach((p) => {
-      const o = h('option', { value: p.id }, 'Telefone de ' + p.name);
+      const o = h('option', { value: p.id }, p.name);
       if (p.id === current) o.selected = true;
       sel.append(o);
     });
 }
 
+// ---------- Render ----------
+function renderStatus() {
+  const s = state.status;
+  const feito = !!s.drawn;
+  $('btnSortear').classList.toggle('hidden', feito);
+  $('btnLimpar').classList.toggle('hidden', !feito);
+  $('resultado').classList.toggle('hidden', !feito);
+
+  const ls = $('listaStatus'); ls.replaceChildren();
+  if (!feito) return;
+  const total = s.rows.length;
+  const viram = s.rows.filter((r) => r.revealed).length;
+  $('placar').textContent = `${viram} de ${total} já descobriram`;
+  $('barraFill').style.width = total ? (viram / total * 100) + '%' : '0';
+  s.rows.forEach((r) => {
+    ls.append(h('li', {},
+      h('strong', {}, r.name),
+      h('span', { class: 'muted' }, r.revealed ? '✅ já descobriu' : '⏳ ainda não')));
+  });
+}
+
 function render(fillForm) {
-  const { event, participants, restrictions, draws } = state;
+  const { event, participants, restrictions } = state;
 
   if (fillForm) {
     $('evName').value = event.name || '';
@@ -268,30 +356,39 @@ function render(fillForm) {
     $('evDate').value = event.event_date || '';
     $('evTime').value = event.event_time || '';
     $('evLocal').value = event.location || '';
+    $('evMsg').value = event.message || '';
   }
-  $('subtitulo').textContent = event.name;
+  $('subtitulo').textContent = event.name || 'Painel do organizador';
   $('qtd').textContent = participants.length;
 
   viaOptions($('pVia'), null, null);
 
   const lp = $('listaPart'); lp.replaceChildren();
   participants.forEach((p) => {
-    const info = h('div', { class: 'info' }, h('strong', {}, p.name));
-    if (p.phone) {
-      info.append(h('span', { class: 'muted' }, '  ·  ' + p.phone));
-    } else {
-      const sel = h('select', {});
-      viaOptions(sel, p.send_to_id, p.id);
-      sel.addEventListener('change', () =>
-        run(() => rpc('admin_set_send_to', { p_id: p.id, p_send_to: sel.value ? Number(sel.value) : null }),
-            'Telefone de envio atualizado'));
-      info.append(h('br'), h('span', { class: 'muted' }, 'Sem telefone próprio. '), sel);
-    }
+    const sel = h('select', {});
+    viaOptions(sel, p.send_to_id, p.id);
+    sel.addEventListener('change', () =>
+      run(() => rpc('admin_set_send_to', { p_id: p.id, p_send_to: sel.value ? Number(sel.value) : null }),
+          'Atualizado'));
+    const info = h('div', { class: 'info' }, h('strong', {}, p.name), h('br'),
+      h('span', { class: 'muted' }, 'Também aparece para: '), sel);
+    const ta = h('textarea', { rows: '3', maxlength: '500',
+      placeholder: 'Deixe vazio para usar a mensagem geral. Use {nome} e {tirou}.',
+      style: 'width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;font-family:inherit' });
+    ta.value = p.custom_message || '';
+    const det = h('details', { style: 'width:100%' },
+      h('summary', { class: 'muted', style: 'cursor:pointer' },
+        p.custom_message ? '✉️ Mensagem personalizada (ativa)' : '✉️ Mensagem personalizada'),
+      ta,
+      h('button', { class: 'small', style: 'margin-top:6px', onclick: () =>
+        run(() => rpc('admin_set_participant_message', { p_id: p.id, p_message: ta.value }),
+            `Mensagem de ${p.name} salva`) }, 'Salvar mensagem de ' + p.name));
     lp.append(h('li', {}, info,
       h('button', { class: 'ghost small', onclick: () => {
         if (confirm(`Remover ${p.name}? O sorteio atual será apagado.`))
           run(() => rpc('admin_remove_participant', { p_id: p.id }));
-      } }, 'Remover')));
+      } }, 'Remover'),
+      det));
   });
 
   for (const sel of [$('rA'), $('rB')]) {
@@ -307,38 +404,14 @@ function render(fillForm) {
         run(() => rpc('admin_remove_restriction', { p_id: r.id })) }, 'Remover')));
   });
 
-  const feito = draws.length > 0;
-  $('btnSortear').classList.toggle('hidden', feito);
-  $('btnLimpar').classList.toggle('hidden', !feito);
-  $('resultado').classList.toggle('hidden', !feito);
-
-  const lres = $('listaRes'); lres.replaceChildren();
-  if (feito) {
-    participants.forEach((giver) => {
-      const d = draws.find((x) => x.giver_id === giver.id);
-      if (!d) return;
-      const receiver = byId(d.receiver_id);
-      const via = !giver.phone && giver.send_to_id ? byId(giver.send_to_id) : null;
-      const msg = mensagem(giver, receiver, via);
-      const fone = foneWa(via ? via.phone : giver.phone);
-
-      const acts = h('div', { class: 'actions' });
-      if (fone) {
-        acts.append(h('button', { class: 'small', onclick: () =>
-          window.open(`https://wa.me/${fone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener') }, 'WhatsApp'));
-      }
-      acts.append(h('button', { class: 'ghost small', onclick: async () => {
-        try { await navigator.clipboard.writeText(msg); aviso(`Mensagem de ${giver.name} copiada`, true); }
-        catch (_) { prompt('Copie a mensagem:', msg); }
-      } }, 'Copiar mensagem'));
-
-      const label = h('div', { class: 'info' }, h('strong', {}, giver.name));
-      if (via) label.append(h('br'), h('span', { class: 'muted' }, `vai pelo telefone de ${via.name}`));
-      else if (!fone) label.append(h('br'), h('span', { class: 'muted' }, 'sem telefone: use "Copiar mensagem"'));
-      lres.append(h('li', {}, label, acts));
-    });
-  }
+  renderStatus();
 }
+
+// Atualiza o placar sozinho a cada 20s enquanto o painel está aberto
+setInterval(async () => {
+  if (!token || !state || $('app').classList.contains('hidden')) return;
+  try { state.status = await rpc('admin_status'); renderStatus(); } catch (_) {}
+}, 20000);
 
 // ---------- Sorteio ----------
 function rnd(n) { return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
@@ -377,7 +450,8 @@ $('btnSortear').addEventListener('click', () => run(async () => {
 }, 'Sorteio realizado!'));
 
 $('btnLimpar').addEventListener('click', () => {
-  if (confirm('Apagar o sorteio atual? Será preciso sortear de novo.')) run(() => rpc('admin_clear_draw'));
+  if (confirm('Apagar o sorteio atual? Quem já descobriu vai ver um resultado diferente se você sortear de novo!'))
+    run(() => rpc('admin_clear_draw'));
 });
 
 // ---------- Formulários ----------
@@ -392,15 +466,21 @@ $('eventForm').addEventListener('submit', (e) => {
   }), 'Dados salvos');
 });
 
+$('msgForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const m = $('evMsg').value.trim();
+  if (m && !m.includes('{tirou}')) return aviso('A mensagem precisa ter {tirou}, senão ninguém vê o nome sorteado', false);
+  run(() => rpc('admin_save_message', { p_message: m }), 'Mensagem salva');
+});
+
 $('partForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = $('pNome').value.trim();
-  const phone = $('pFone').value.replace(/\D/g, '');
-  const via = phone ? null : ($('pVia').value ? Number($('pVia').value) : null);
+  const via = $('pVia').value ? Number($('pVia').value) : null;
   if (!name) return;
   run(async () => {
-    await rpc('admin_add_participant', { p_name: name, p_phone: phone, p_send_to: via });
-    $('pNome').value = ''; $('pFone').value = ''; $('pNome').focus();
+    await rpc('admin_add_participant', { p_name: name, p_phone: '', p_send_to: via });
+    $('pNome').value = ''; $('pNome').focus();
   });
 });
 
@@ -414,13 +494,9 @@ $('restForm').addEventListener('submit', (e) => {
 
 // ---------- Início ----------
 (async () => {
-  if (SUPABASE_URL.startsWith('COLE_AQUI')) {
-    showLogin('Configure SUPABASE_URL e SUPABASE_ANON_KEY no começo do arquivo index.html.');
-    return;
-  }
   sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  if (!token) return showLogin('');
-  try { await enterApp(); } catch (err) { if (token) showLogin('Não foi possível carregar os dados: ' + err.message); }
+  if (!token) return showPublic();
+  try { await enterApp(); } catch (err) { if (token) showLogin('Não foi possível carregar os dados: ' + err.message); else showPublic(); }
 })();
 </script>
 </body>
